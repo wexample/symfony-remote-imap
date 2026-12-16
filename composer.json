@@ -1,13 +1,13 @@
 {
   "name": "wexample/symfony-remote-imap",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "type": "library",
   "license": "MIT",
   "require": {
     "php": ">=8.5",
     "directorytree/imapengine": "^1.28",
     "wexample/php-remote": ">=4.0.0",
-    "wexample/symfony-helpers": ">=19.3.0"
+    "wexample/symfony-helpers": ">=20.0.0"
   },
   "autoload": {
     "psr-4": {
