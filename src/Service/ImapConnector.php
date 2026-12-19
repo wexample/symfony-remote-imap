@@ -3,13 +3,16 @@
 namespace Wexample\SymfonyRemoteImap\Service;
 
 use DirectoryTree\ImapEngine\Mailbox;
-use Throwable;
 use Wexample\PhpRemote\Class\RemoteStatus;
 use Wexample\SymfonyRemoteImap\Class\ImapAccess;
 
 /**
  * Opens mailboxes over IMAP (imapengine, plain PHP: no ext-imap). Keeps no
  * connection: each call hands its mailbox to the caller, who disconnects it.
+ *
+ * A family of remotes rather than one: its remotes are the accounts, which the
+ * application holds as data. None is in the registry of symfony-remote; each is
+ * checked here, on its access, the way the registry checks a remote.
  */
 final readonly class ImapConnector
 {
@@ -42,9 +45,7 @@ final readonly class ImapConnector
             return RemoteStatus::unconfigured('Host, username and password are required.');
         }
 
-        $start = microtime(true);
-
-        try {
+        return RemoteStatus::measure(function () use ($access): RemoteStatus {
             $mailbox = $this->open($access);
 
             try {
@@ -52,12 +53,8 @@ final readonly class ImapConnector
             } finally {
                 $mailbox->disconnect();
             }
-        } catch (Throwable $e) {
-            return RemoteStatus::down($e->getMessage())
-                ->withLatency((microtime(true) - $start) * 1000);
-        }
 
-        return RemoteStatus::up(sprintf('%d folders.', $folders))
-            ->withLatency((microtime(true) - $start) * 1000);
+            return RemoteStatus::up(sprintf('%d folders.', $folders));
+        });
     }
 }

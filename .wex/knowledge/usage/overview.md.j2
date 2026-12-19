@@ -15,7 +15,9 @@ $access = ImapAccess::fromArray($credential->getParameterValues());
 $status = $connector->check($access);   // php-remote's RemoteStatus
 ```
 
-Up with the number of its folders, down with the server's reason, unconfigured while host, username or password is empty. The latency is measured. Nothing throws.
+Up with the number of its folders, down with the server's reason, unconfigured while host, username or password is empty. The latency is measured the way symfony-remote's registry measures a remote's (`RemoteStatus::measure()`). Nothing throws.
+
+IMAP is a family of remotes rather than one: its remotes are the accounts, which the application holds as data. None is listed among the app's remotes; each is checked here, on its access.
 
 ## Reading it
 
