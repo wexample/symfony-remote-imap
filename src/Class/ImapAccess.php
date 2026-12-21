@@ -44,6 +44,15 @@ final readonly class ImapAccess
         );
     }
 
+    /**
+     * Where the mailbox is, as an address: its server and its port, under the
+     * scheme its encryption gives it — and nothing of the account.
+     */
+    public function getAddress(): string
+    {
+        return sprintf('%s://%s:%d', ImapEncryption::Ssl === $this->encryption ? 'imaps' : 'imap', $this->host, $this->port);
+    }
+
     public function isComplete(): bool
     {
         return '' !== $this->host && '' !== $this->username && '' !== $this->password;

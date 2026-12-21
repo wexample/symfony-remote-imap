@@ -22,15 +22,30 @@ IMAP is a family of remotes rather than one: its remotes are the accounts, which
 ## Reading it
 
 ```php
-$mailbox = $connector->open($access);   // imapengine's Mailbox, signed in
+$subjects = $connector->session($access, function (MailboxInterface $mailbox): array {   // imapengine's, signed in
+    $subjects = [];
 
-try {
-    foreach ($mailbox->folders()->get() as $folder) {
-        // $folder->messages()->...
+    foreach ($mailbox->inbox()->messages()->withHeaders()->get() as $message) {
+        $subjects[] = $message->subject();
     }
-} finally {
-    $mailbox->disconnect();
-}
+
+    return $subjects;
+});
 ```
 
-The connector keeps no connection, which is what lets it serve from a long-lived worker: each call opens its own, the caller closes it.
+The mailbox is handed to the work and closed once it returns or throws — what it throws goes on to whoever asked. The connector keeps no connection, which is what lets it serve from a long-lived worker: each session opens its own.
+
+## The sessions themselves
+
+While symfony-remote's `report_calls` is on, a session is told as php-remote's `RemoteCall`, like a request to an API:
+
+| | |
+|---|---|
+| remote | `imap` (`ImapConnector::REMOTE_KEY`), whatever the account: the accounts are told apart by their server |
+| method, address | `IMAP`, and the server under the scheme of its encryption — `imaps://ssl0.ovh.net:993` —, never the username |
+| status | none: nothing in a session answers one. It went through unless something stopped it |
+| time | the whole session, from the connection to the leaving |
+| bytes | each line sent and each reply read, as the library tells them |
+| error | what stopped it — the server's refusal, the timeout, what the work threw —, the password masked wherever it is quoted |
+
+One row is one session, however many commands it took: a folder synchronised in a single session is a single row. The check of an account is a session like another.

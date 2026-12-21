@@ -4,4 +4,9 @@ services:
         autoconfigure: true
         public: false
 
-    Wexample\SymfonyRemoteImap\Service\ImapConnector: ~
+    # Handed the reporter only while symfony-remote's `report_calls` is on: its
+    # sessions are then told with the application's other calls.
+    Wexample\SymfonyRemoteImap\Service\ImapConnector:
+        arguments:
+            $callReporter: '@?wexample_symfony_remote.call_reporter'
+            $stream: ~
