@@ -1,7 +1,7 @@
 {
   "name": "wexample/symfony-remote-imap",
   "description": "Mailboxes opened over IMAP from a Symfony app, and whether an account signs in, checked the way symfony-remote checks a remote",
-  "version": "2.0.1",
+  "version": "3.0.0",
   "type": "library",
   "license": "MIT",
   "autoload": {
@@ -23,7 +23,7 @@
   "require": {
     "php": ">=8.5",
     "directorytree/imapengine": "^1.28",
-    "wexample/php-remote": ">=4.0.0",
+    "wexample/php-remote": ">=5.0.0",
     "wexample/symfony-helpers": ">=20.0.0"
   },
   "require-dev": {
