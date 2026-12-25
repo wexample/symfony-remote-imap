@@ -1,6 +1,6 @@
 # symfony-remote-imap
 
-Version: 3.0.1
+Version: 4.0.0
 
 Mailboxes opened over IMAP from a Symfony app, and whether an account signs in, checked the way symfony-remote checks a remote
 
